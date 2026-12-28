@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlipPlay — Login</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container" style="max-width: 420px; margin-top: 8vh;">
+    <header class="nav"><a class="brand" href="index.html">Flip<span>Play</span></a><nav><a href="register.html">Register</a></nav></header>
+
+    <div class="card">
+      <h1>Login</h1>
+      <p class="subtitle">Use your FlipPlay account.</p>
+
+      <div class="alert error" id="error"></div>
+      <div class="alert success" id="success"></div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required />
+        </div>
+        <button type="submit" id="submit-btn">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    // Already logged in? go home.
+    if (getToken()) window.location.href = "index.html";
+
+    const form = document.getElementById("login-form");
+    const btn = document.getElementById("submit-btn");
+    const errorBox = document.getElementById("error");
+    const successBox = document.getElementById("success");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove("show");
+      successBox.classList.remove("show");
+      btn.disabled = true;
+      btn.textContent = "Logging in…"; // loading state
+
+      const res = await apiLogin(form.username.value.trim(), form.password.value);
+
+      btn.disabled = false;
+      btn.textContent = "Login";
+
+      if (!res.ok) {
+        errorBox.textContent = formatError(res); // 401 invalid credentials, 422 validation…
+        errorBox.classList.add("show");
+        return;
+      }
+
+      // Store the JWT token + user info from the API response
+      saveSession(res.data.token, res.data.user);
+      successBox.textContent = "Login successful! Redirecting…";
+      successBox.classList.add("show");
+      setTimeout(() => window.location.href = "index.html", 600);
+    });
+  </script>
+</body>
+</html>

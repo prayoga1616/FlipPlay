@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlipPlay — Register</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container" style="max-width: 420px; margin-top: 8vh;">
+    <header class="nav"><a class="brand" href="index.html">Flip<span>Play</span></a><nav><a href="login.html">Login</a></nav></header>
+
+    <div class="card">
+      <h1>Register</h1>
+      <p class="subtitle">Create a new FlipPlay account.</p>
+
+      <div class="alert error" id="error"></div>
+      <div class="alert success" id="success"></div>
+
+      <form id="register-form">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required />
+        </div>
+        <div class="field">
+          <label for="password">Password (min. 6 characters)</label>
+          <input type="password" id="password" name="password" required />
+        </div>
+        <div class="field">
+          <label for="role">Role</label>
+          <select id="role" name="role">
+            <option value="user" selected>user — watch content</option>
+            <option value="creator">creator — publish content</option>
+          </select>
+        </div>
+        <button type="submit" id="submit-btn">Create account</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    if (getToken()) window.location.href = "index.html";
+
+    const form = document.getElementById("register-form");
+    const btn = document.getElementById("submit-btn");
+    const errorBox = document.getElementById("error");
+    const successBox = document.getElementById("success");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove("show");
+      btn.disabled = true;
+      btn.textContent = "Creating account…"; // loading state
+
+      const res = await apiRegister(form.username.value.trim(), form.password.value, form.role.value);
+
+      btn.disabled = false;
+      btn.textContent = "Create account";
+
+      if (!res.ok) {
+        errorBox.textContent = formatError(res); // shows per-field validation messages (422)
+        errorBox.classList.add("show");
+        return;
+      }
+
+      successBox.textContent = "Account created! You can now log in.";
+      successBox.classList.add("show");
+      setTimeout(() => window.location.href = "login.html", 800);
+    });
+  </script>
+</body>
+</html>

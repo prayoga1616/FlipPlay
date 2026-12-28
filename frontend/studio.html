@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlipPlay — Creator Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="nav" id="nav"></header>
+
+    <h1>Creator Studio</h1>
+    <p class="subtitle">Only users with the <span class="badge creator">creator</span> role can see this page. This page is a protected route — every request below carries the JWT Bearer token.</p>
+
+    <div class="alert error" id="error"></div>
+    <div class="alert success" id="success"></div>
+
+    <!-- Create new content -->
+    <div class="card" style="margin-bottom: 20px;">
+      <h2 style="font-size:1.1rem; margin-bottom:12px;">Add new content</h2>
+      <form id="create-form">
+        <div class="field">
+          <label for="title">Title</label>
+          <input type="text" id="title" name="title" required />
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" name="description"></textarea>
+        </div>
+        <button type="submit" id="create-btn">Create content</button>
+      </form>
+    </div>
+
+    <div class="spinner-wrap" id="loading"><div class="spinner"></div><span class="spinner-text">Loading your content…</span></div>
+
+    <div id="studio-list"></div>
+  </div>
+
+  <!-- Upload dialog (simple inline card) -->
+  <div class="container" id="upload-area" style="max-width: 480px;">
+    <div class="card hidden" id="upload-card">
+      <h2 style="font-size:1.1rem; margin-bottom:4px;">Upload cover image</h2>
+      <p class="subtitle" id="upload-for-title"></p>
+      <div class="alert error" id="upload-error"></div>
+      <form id="upload-form">
+        <div class="field">
+          <label for="image">Image (jpeg / png / webp, max 2 MB) — sent as FormData</label>
+          <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp" required />
+        </div>
+        <button type="submit" id="upload-btn">Upload</button>
+        <button type="button" class="secondary" id="upload-cancel">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    // Hard guard: must be logged in AND have the creator role.
+    // A user without access rights never gets the Studio link, and
+    // opening studio.html directly is redirected to the home page.
+    if (requireCreator()) renderNav();
+
+    const loading = document.getElementById("loading");
+    const errorBox = document.getElementById("error");
+    const successBox = document.getElementById("success");
+    const list = document.getElementById("studio-list");
+    let myContent = [];
+
+    async function loadStudio() {
+      setLoading(loading, true);
+      errorBox.classList.remove("show");
+      const res = await apiStudioContent();
+      setLoading(loading, false);
+
+      if (!res.ok) {
+        // 401 -> token missing/expired, 403 -> not a creator
+        errorBox.textContent = formatError(res);
+        errorBox.classList.add("show");
+        return;
+      }
+      myContent = res.data || [];
+      renderList();
+    }
+
+    function renderList() {
+      if (myContent.length === 0) {
+        list.innerHTML = `<div class="empty">You have not created any content yet.</div>`;
+        return;
+      }
+      list.innerHTML = myContent.map(c => `
+        <div class="card" style="margin-bottom:14px; display:flex; gap:16px; align-items:flex-start;">
+          <img src="${c.image_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Crect fill='%232a2e38' width='120' height='80'/%3E%3C/svg%3E"}"
+               style="width:120px; height:80px; object-fit:cover; border-radius:8px;" />
+          <div style="flex:1;">
+            <h3 style="margin-bottom:4px;">${c.title}</h3>
+            <p style="color:var(--muted); font-size:.85rem;">${c.description || ""}</p>
+            <div class="mt">
+              ${c.image_url ? `<div class="mono">Public URL: <a href="${c.image_url}" target="_blank">${c.image_url}</a></div>` : `<span style="color:var(--muted); font-size:.8rem;">No image uploaded yet.</span>`}
+            </div>
+            <div class="mt" style="display:flex; gap:8px;">
+              <button class="secondary" onclick="openUpload(${c.id}, '${c.title.replace(/'/g, "\\'")}')">Upload image</button>
+              <button class="danger" onclick="deleteContent(${c.id})">Delete</button>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+
+    // ---------- create content ----------
+    document.getElementById("create-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("create-btn");
+      btn.disabled = true; btn.textContent = "Creating…";
+      const res = await apiStudioCreate(document.getElementById("title").value.trim(), document.getElementById("description").value.trim());
+      btn.disabled = false; btn.textContent = "Create content";
+
+      if (!res.ok) { errorBox.textContent = formatError(res); errorBox.classList.add("show"); return; }
+      errorBox.classList.remove("show");
+      myContent.unshift(res.data);
+      renderList();
+      e.target.reset();
+      successBox.textContent = `Content #${res.data.id} created. Now upload a cover image (FormData).`;
+      successBox.classList.add("show");
+      openUpload(res.data.id, res.data.title);
+    });
+
+    // ---------- upload image via FormData ----------
+    let uploadId = null;
+    function openUpload(id, title) {
+      uploadId = id;
+      document.getElementById("upload-for-title").textContent = `Content: ${title} (id ${id})`;
+      document.getElementById("upload-card").classList.remove("hidden");
+      document.getElementById("upload-card").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("upload-error").classList.remove("show");
+    }
+    document.getElementById("upload-cancel").addEventListener("click", () => {
+      document.getElementById("upload-card").classList.add("hidden");
+    });
+    document.getElementById("upload-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("image");
+      const btn = document.getElementById("upload-btn");
+      const uploadError = document.getElementById("upload-error");
+      uploadError.classList.remove("show");
+
+      if (!fileInput.files.length) {
+        uploadError.textContent = "Please choose an image file.";
+        uploadError.classList.add("show");
+        return;
+      }
+      btn.disabled = true; btn.textContent = "Uploading…"; // loading state during upload
+
+      const res = await apiStudioUploadImage(uploadId, fileInput.files[0]); // FormData with field "image"
+
+      btn.disabled = false; btn.textContent = "Upload";
+
+      if (!res.ok) {
+        uploadError.textContent = formatError(res); // 422: wrong type / too large
+        uploadError.classList.add("show");
+        return;
+      }
+      document.getElementById("upload-card").classList.add("hidden");
+      e.target.reset();
+      successBox.textContent = "Image uploaded! Public URL: " + (res.data.image_url || "(see below)");
+      successBox.classList.add("show");
+      await loadStudio(); // refresh so the new image + URL show immediately
+    });
+
+    // ---------- delete ----------
+    async function deleteContent(id) {
+      const res = await apiStudioDelete(id);
+      if (!res.ok) { errorBox.textContent = formatError(res); errorBox.classList.add("show"); return; }
+      successBox.textContent = "Content deleted.";
+      successBox.classList.add("show");
+      await loadStudio();
+    }
+
+    loadStudio();
+  </script>
+</body>
+</html>

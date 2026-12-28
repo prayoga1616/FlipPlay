@@ -1,0 +1,13 @@
+$kind: http-request
+name: Upload .txt -> 422 (type validation)
+url: "{{baseUrl}}/studio/content/1/image"
+method: POST
+headers:
+  Authorization: Bearer {{creatorToken}}
+body:
+  type: formdata
+  content:
+    - type: file
+      key: image
+      src: []
+order: 5000

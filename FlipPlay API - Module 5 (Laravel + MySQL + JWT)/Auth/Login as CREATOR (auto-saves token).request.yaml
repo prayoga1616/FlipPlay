@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"username":"sari","password":"secret123"}'
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.collectionVariables.set('creatorToken', res.token);
+      pm.test('200 OK', () => pm.response.to.have.status(200));
+order: 3000

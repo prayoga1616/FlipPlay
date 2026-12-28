@@ -1,0 +1,5 @@
+$kind: http-request
+name: GET /api/me WITHOUT token -> 401
+url: "{{baseUrl}}/me"
+method: GET
+order: 3000

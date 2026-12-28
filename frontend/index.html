@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlipPlay — Home</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="nav" id="nav"></header>
+
+    <h1>Latest Content</h1>
+    <p class="subtitle">Public FlipPlay feed. <a href="login.html">Log in</a> to interact; creators get the Creator Studio.</p>
+
+    <div class="alert error" id="error"></div>
+    <div class="spinner-wrap" id="loading"><div class="spinner"></div><span class="spinner-text">Loading content…</span></div>
+
+    <div class="grid" id="content-grid"></div>
+    <div class="empty hidden" id="empty">No content has been published yet.</div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    renderNav();
+
+    const grid = document.getElementById("content-grid");
+    const loading = document.getElementById("loading");
+    const errorBox = document.getElementById("error");
+
+    async function loadContent() {
+      setLoading(loading, true);
+      errorBox.classList.remove("show");
+      const res = await apiContentList();
+      setLoading(loading, false);
+
+      if (!res.ok) {
+        errorBox.textContent = formatError(res);
+        errorBox.classList.add("show");
+        return;
+      }
+      const items = res.data || [];
+      document.getElementById("empty").classList.toggle("hidden", items.length > 0);
+      grid.innerHTML = items.map(c => `
+        <div class="card content-card">
+          <img src="${c.image_url || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='150'%3E%3Crect fill='%232a2e38' width='400' height='150'/%3E%3C/svg%3E"}" alt="${c.title}" />
+          <div class="body">
+            <h3>${c.title}</h3>
+            <p>${c.description || ""}</p>
+            <div class="by">by ${c.creator ? c.creator.username : "unknown"}${c.image_url ? ` · <a class="mono" href="${c.image_url}" target="_blank">file URL ↗</a>` : ""}</div>
+          </div>
+        </div>`).join("");
+    }
+
+    loadContent();
+  </script>
+</body>
+</html>

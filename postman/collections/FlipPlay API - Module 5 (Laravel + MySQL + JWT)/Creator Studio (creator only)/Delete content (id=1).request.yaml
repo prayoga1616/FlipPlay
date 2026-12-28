@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/studio/content/1"
+method: DELETE
+headers:
+  Authorization: Bearer {{creatorToken}}
+order: 6000

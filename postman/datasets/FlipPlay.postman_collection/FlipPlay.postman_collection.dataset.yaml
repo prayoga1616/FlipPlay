@@ -1,0 +1,21 @@
+type: dataset
+name: FlipPlay.postman_collection
+id: afaed710-d7d2-4c49-8fe5-7a2613cd1cac
+data_dir: .resources
+sources:
+  - from: embedded_datasource
+    datasource:
+      name: source_flipplay_postman_collection
+      id: ab5cefb0-9432-48c5-a50d-6cba2f88fb6b
+      dsKey: source_flipplay_postman_collection
+      format: json
+      source_type: static
+      location:
+        type: local_filesystem
+        value: .resources/flipplay-postman-collection.json
+views:
+  - from: embedded_view
+    view:
+      name: FlipPlay.postman_collection
+      id: ebe107f0-93c6-4094-b938-cb78818ee14c
+      query: SELECT * FROM source_flipplay_postman_collection

@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{baseUrl}}/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"username":"sari","password":"secret123","role":"creator"}'
+order: 2000

@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/studio/content"
+method: GET
+headers:
+  Authorization: Bearer {{creatorToken}}
+order: 2000

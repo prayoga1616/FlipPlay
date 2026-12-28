@@ -1,0 +1,21 @@
+type: dataset
+name: package
+id: 476280f4-e94e-4c6e-879f-bf5ef7754f6a
+data_dir: .resources
+sources:
+  - from: embedded_datasource
+    datasource:
+      name: source_package
+      id: dbb8c668-881e-4da7-9c1d-4ec4d544c7a5
+      dsKey: source_package
+      format: json
+      source_type: static
+      location:
+        type: local_filesystem
+        value: .resources/package.json
+views:
+  - from: embedded_view
+    view:
+      name: package
+      id: 84097472-6759-444f-b858-de429eecd406
+      query: SELECT * FROM source_package

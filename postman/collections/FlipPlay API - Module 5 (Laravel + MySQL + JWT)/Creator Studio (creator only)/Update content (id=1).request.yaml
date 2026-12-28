@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/studio/content/1"
+method: PUT
+headers:
+  Authorization: Bearer {{creatorToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"description":"updated description"}'
+order: 3000

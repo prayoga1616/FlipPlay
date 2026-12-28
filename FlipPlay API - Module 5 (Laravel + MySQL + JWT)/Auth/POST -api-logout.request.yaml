@@ -1,0 +1,7 @@
+$kind: http-request
+name: POST /api/logout
+url: "{{baseUrl}}/logout"
+method: POST
+headers:
+  Authorization: Bearer {{creatorToken}}
+order: 6000

@@ -1,0 +1,11 @@
+$kind: http-request
+name: Studio as USER -> 403 Forbidden
+url: "{{baseUrl}}/studio/content"
+method: POST
+headers:
+  Authorization: Bearer {{userToken}}
+  Content-Type: application/json
+body:
+  type: text
+  content: '{"title":"should be rejected"}'
+order: 1000

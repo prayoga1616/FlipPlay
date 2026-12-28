@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/studio/content/1/image"
+method: POST
+headers:
+  Authorization: Bearer {{creatorToken}}
+body:
+  type: formdata
+  content:
+    - type: file
+      key: image
+      src: []
+order: 4000
