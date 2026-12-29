@@ -4,9 +4,30 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8000/api" },
-    { "key": "creatorToken", "value": "" },
-    { "key": "userToken", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "creatorToken",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "quizQuestionId",
+      "value": ""
+    },
+    {
+      "key": "quizOptionId",
+      "value": ""
+    },
+    {
+      "key": "otherToken",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -16,18 +37,34 @@
           "name": "Register USER (budi)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/register",
-            "body": { "mode": "raw", "raw": "{\"username\":\"budi\",\"password\":\"secret123\"}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"budi\",\"password\":\"secret123\"}"
+            }
           }
         },
         {
           "name": "Register CREATOR (sari)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/register",
-            "body": { "mode": "raw", "raw": "{\"username\":\"sari\",\"password\":\"secret123\",\"role\":\"creator\"}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"sari\",\"password\":\"secret123\",\"role\":\"creator\"}"
+            }
           }
         },
         {
@@ -46,9 +83,17 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/login",
-            "body": { "mode": "raw", "raw": "{\"username\":\"sari\",\"password\":\"secret123\"}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"sari\",\"password\":\"secret123\"}"
+            }
           }
         },
         {
@@ -67,16 +112,29 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/login",
-            "body": { "mode": "raw", "raw": "{\"username\":\"budi\",\"password\":\"secret123\"}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"budi\",\"password\":\"secret123\"}"
+            }
           }
         },
         {
           "name": "GET /api/me (Bearer creatorToken)",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{creatorToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/me"
           }
         },
@@ -84,7 +142,12 @@
           "name": "POST /api/logout",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{creatorToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/logout"
           }
         }
@@ -95,15 +158,24 @@
       "item": [
         {
           "name": "GET /api/content (public list)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/content" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/content"
+          }
         },
         {
           "name": "GET /api/content/{id} (public detail)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/content/1" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/content/1"
+          }
         },
         {
           "name": "GET /api/me WITHOUT token -> 401",
-          "request": { "method": "GET", "url": "{{baseUrl}}/me" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/me"
+          }
         }
       ]
     },
@@ -115,11 +187,20 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{userToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "url": "{{baseUrl}}/studio/content",
-            "body": { "mode": "raw", "raw": "{\"title\":\"should be rejected\"}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"should be rejected\"}"
+            }
           }
         }
       ]
@@ -132,18 +213,32 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{creatorToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "url": "{{baseUrl}}/studio/content",
-            "body": { "mode": "raw", "raw": "{\"title\":\"Dance Cover Ep.1\",\"description\":\"first upload\"}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Dance Cover Ep.1\",\"description\":\"first upload\"}"
+            }
           }
         },
         {
           "name": "List my content",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{creatorToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/studio/content"
           }
         },
@@ -152,22 +247,42 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{creatorToken}}" },
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "url": "{{baseUrl}}/studio/content/1",
-            "body": { "mode": "raw", "raw": "{\"description\":\"updated description\"}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\"description\":\"updated description\"}"
+            }
           }
         },
         {
           "name": "Upload image (valid PNG)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{creatorToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/studio/content/1/image",
             "body": {
               "mode": "formdata",
-              "formdata": [{ "key": "image", "type": "file", "src": [] }]
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
             }
           }
         },
@@ -175,11 +290,22 @@
           "name": "Upload .txt -> 422 (type validation)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Authorization", "value": "Bearer {{creatorToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/studio/content/1/image",
             "body": {
               "mode": "formdata",
-              "formdata": [{ "key": "image", "type": "file", "src": [] }]
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
             }
           }
         },
@@ -187,9 +313,252 @@
           "name": "Delete content (id=1)",
           "request": {
             "method": "DELETE",
-            "header": [{ "key": "Authorization", "value": "Bearer {{creatorToken}}" }],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{creatorToken}}"
+              }
+            ],
             "url": "{{baseUrl}}/studio/content/1"
           }
+        }
+      ]
+    },
+    {
+      "name": "Quiz - Guess the Title",
+      "item": [
+        {
+          "name": "1. Fetch question (201, no answer leak)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/quiz/question",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quiz",
+                "question"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json();",
+                  "pm.collectionVariables.set(\"quizQuestionId\", d.question_id);",
+                  "pm.test(\"has synopsis + 4 options\", () => { pm.expect(d.synopsis).to.be.a(\"string\"); pm.expect(d.options).to.have.length(4); });",
+                  "pm.test(\"no correct answer leak\", () => { pm.expect(JSON.stringify(d)).to.not.have.property(\"content_id\"); pm.expect(JSON.stringify(d)).to.not.match(/is_correct/); pm.expect(JSON.stringify(d)).to.not.match(/image/); });",
+                  "pm.collectionVariables.set(\"quizOptionId\", d.options[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Answer question (backend verdict)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/quiz/question/{{quizQuestionId}}/answer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quiz",
+                "question",
+                "{{quizQuestionId}}",
+                "answer"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"option_id\": \"{{quizOptionId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test(\"backend verdict present\", () => pm.expect(d).to.have.property(\"correct\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Answer again -> 409 conflict",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/quiz/question/{{quizQuestionId}}/answer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quiz",
+                "question",
+                "{{quizQuestionId}}",
+                "answer"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"option_id\": \"{{quizOptionId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 409 (answered once only)\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. View score (own only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/quiz/score",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quiz",
+                "score"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test(\"score <= answered\", () => pm.expect(d.score).to.be.at.most(d.answered));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Other user's question -> 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/quiz/questions/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quiz",
+                "questions",
+                "999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404 (ownership enforced)\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. No token -> 401",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/quiz/question",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "quiz",
+                "question"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

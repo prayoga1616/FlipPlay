@@ -23,6 +23,8 @@ function renderNav() {
   nav.innerHTML = `
     <a class="brand" href="index.html">Flip<span>Play</span></a>
     <nav>
+      <a href="index.html">Home</a>
+      <a href="quiz.html">Quiz</a>
       ${isCreator ? `<a href="studio.html">Creator Studio</a>` : ""}
       <span class="user-chip">
         ${user.username} <span class="badge ${user.role}">${user.role}</span>

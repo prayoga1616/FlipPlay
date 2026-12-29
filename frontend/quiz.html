@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlipPlay — Quiz</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="nav" id="nav"></header>
+
+    <h1>Quiz — Guess the Title</h1>
+    <p class="subtitle">Read the synopsis, then guess which title from the catalog it belongs to. Correct answers count toward your score.</p>
+
+    <div class="alert error" id="error"></div>
+
+    <div class="card" id="score-card">
+      <strong id="score-text">Score: loading…</strong>
+    </div>
+
+    <div class="spinner-wrap" id="loading"><div class="spinner"></div><span class="spinner-text">Preparing a question…</span></div>
+
+    <div class="card hidden" id="question-card">
+      <h3>Synopsis</h3>
+      <p id="synopsis"></p>
+      <h3 style="margin-top:14px">Pick the title</h3>
+      <div id="options"></div>
+    </div>
+
+    <div class="card hidden" id="result-card">
+      <h3 id="result-title"></h3>
+      <p id="result-body"></p>
+      <button class="btn" id="btn-next">Next question</button>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    renderNav();
+    if (requireAuth()) {
+      const loading = document.getElementById("loading");
+      const errorBox = document.getElementById("error");
+      const qCard = document.getElementById("question-card");
+      const rCard = document.getElementById("result-card");
+      let currentQuestion = null;
+
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.add("show");
+      }
+
+      async function loadScore() {
+        const res = await apiQuizScore();
+        if (res.ok) {
+          document.getElementById("score-text").textContent =
+            `Score: ${res.data.score} correct — answered ${res.data.answered} question(s)`;
+        }
+      }
+
+      async function newQuestion() {
+        loading.classList.remove("hidden");
+        qCard.classList.add("hidden");
+        rCard.classList.add("hidden");
+        errorBox.classList.remove("show");
+
+        const res = await apiQuizNewQuestion();
+        loading.classList.add("hidden");
+
+        if (!res.ok) { showError(formatError(res)); return; }
+
+        currentQuestion = res.data;
+        document.getElementById("synopsis").textContent = res.data.synopsis;
+
+        const wrap = document.getElementById("options");
+        wrap.innerHTML = "";
+        // Rule: sebelum dijawab, tampilkan hanya sinopsis + 4 opsi judul (tanpa cover)
+        res.data.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "btn option-btn";
+          btn.style.display = "block";
+          btn.style.margin = "8px 0";
+          btn.textContent = opt.title;
+          btn.addEventListener("click", () => answer(opt.id, opt.title));
+          wrap.appendChild(btn);
+        });
+        qCard.classList.remove("hidden");
+      }
+
+      async function answer(optionId, chosenTitle) {
+        loading.classList.remove("hidden");
+        qCard.classList.add("hidden");
+        const res = await apiQuizAnswer(currentQuestion.question_id, optionId);
+        loading.classList.add("hidden");
+
+        if (!res.ok) { showError(formatError(res)); return; }
+
+        document.getElementById("result-title").textContent = res.data.correct ? "✅ Correct!" : "❌ Wrong!";
+        document.getElementById("result-body").textContent =
+          `You chose "${res.data.chosen_title}". The correct title is "${res.data.correct_title}".`;
+        rCard.classList.remove("hidden");
+        loadScore();
+      }
+
+      document.getElementById("btn-next").addEventListener("click", newQuestion);
+      loadScore();
+      newQuestion();
+    }
+  </script>
+</body>
+</html>

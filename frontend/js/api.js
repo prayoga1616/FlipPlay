@@ -113,3 +113,16 @@ async function apiStudioUploadImage(id, file) {
 async function apiStudioDelete(id) {
   return apiFetch(`/studio/content/${id}`, { method: "DELETE" });
 }
+// ---------- Quiz "Guess the Title" ----------
+async function apiQuizNewQuestion() {
+  return apiFetch("/quiz/question", { method: "POST" });
+}
+async function apiQuizAnswer(questionId, optionId) {
+  return apiFetch(`/quiz/question/${questionId}/answer`, { method: "POST", body: { option_id: optionId } });
+}
+async function apiQuizScore() {
+  return apiFetch("/quiz/score");
+}
+async function apiQuizShowQuestion(questionId) {
+  return apiFetch(`/quiz/questions/${questionId}`);
+}
